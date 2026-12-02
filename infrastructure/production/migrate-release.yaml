@@ -1,0 +1,4 @@
+services:
+  migrate:
+    volumes:
+      - ${RELEASE_MIGRATIONS_DIR:?RELEASE_MIGRATIONS_DIR is required}:/migrations:ro
