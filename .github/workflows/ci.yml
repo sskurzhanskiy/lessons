@@ -37,11 +37,12 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          WORK_DIR: "/opt/habit-api"
         run: |
           set -euo pipefail
 
-          RELEASE_DIR="/opt/habit-api/releases/$GITHUB_SHA"
-          STAGING_DIR="/opt/habit-api/releases/.staging-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          RELEASE_DIR="$WORK_DIR/releases/$GITHUB_SHA"
+          STAGING_DIR="$WORK_DIR/releases/.staging-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 
           SSH_OPTS=(
             -i ~/.ssh/id_ed25519
@@ -70,12 +71,23 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          WORK_DIR: "/opt/habit-api"
         run: |
-          ssh -i ~/.ssh/id_ed25519 \
-          -o IdentitiesOnly=yes \
-          -o StrictHostKeyChecking=yes \
-          "$VPS_USER@$VPS_HOST" \
-          "/opt/habit-api/deploy.sh $GITHUB_SHA"
+          SSH_OPTS=(
+            -i ~/.ssh/id_ed25519
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+          )
+
+          REPO_PATH="ghcr.io/${GITHUB_REPOSITORY,,}"
+          
+          ssh "${SSH_OPTS[@]}" \
+            "$VPS_USER@$VPS_HOST" \
+            "echo HABIT_IMAGE=$REPO_PATH:$GITHUB_SHA > $WORK_DIR/image.env"
+
+          ssh "${SSH_OPTS[@]}" \
+            "$VPS_USER@$VPS_HOST" \
+            "$WORK_DIR/deploy.sh $GITHUB_SHA"
 
   test:
     runs-on: ubuntu-latest
