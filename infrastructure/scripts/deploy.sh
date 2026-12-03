@@ -17,7 +17,6 @@ if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-NEW_IMAGE="ghcr.io/sskurzhanskiy/habit-api:$SHA"
 RELEASE_MIGRATIONS_DIR="/opt/habit-api/releases/$SHA/migrations"
 
 if [[ ! -d "$RELEASE_MIGRATIONS_DIR" ]]; then
@@ -38,6 +37,9 @@ if [[ -z "$OLD_IMAGE" ]]; then
   echo "ERROR: Current image not found"
   exit 1
 fi
+
+IMAGE_REPOSITORY="${OLD_IMAGE%:*}"
+NEW_IMAGE="$IMAGE_REPOSITORY:$SHA"
 
 echo "Current image: $OLD_IMAGE"
 echo "New image: $NEW_IMAGE"

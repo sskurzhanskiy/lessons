@@ -149,7 +149,7 @@ jobs:
         run: go build ./...
 
       - name: Build Docker image
-        run: docker build -t habit-api:ci .
+        run: docker build -t app-api:ci .
 
       - name: Login to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -161,8 +161,8 @@ jobs:
 
       - name: Push Docker image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          IMAGE: ghcr.io/sskurzhanskiy/habit-api
         run: |
-          docker tag habit-api:ci "$IMAGE:${GITHUB_SHA}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+
+          docker tag app-api:ci "$IMAGE:${GITHUB_SHA}"
           docker push "$IMAGE:${GITHUB_SHA}"
