@@ -63,11 +63,11 @@ fi
 
 RELEASE_DIR="$APP_DIR/releases/$SHA"
 
-if [[ -e "$RELEASE_DIR" ]]; then
-    echo "WARN: Release directory already exists"
-    echo "The initialization process is not required"
-    exit 0
-fi
+#if [[ -e "$RELEASE_DIR" ]]; then
+#    echo "WARN: Release directory already exists"
+#    echo "The initialization process is not required"
+#    exit 0
+#fi
 
 EXISTING_CONTAINERS="$(
     docker ps -aq \
