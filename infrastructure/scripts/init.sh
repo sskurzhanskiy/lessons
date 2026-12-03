@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
@@ -121,18 +120,18 @@ echo "Validating Compose configuration..."
 "${COMPOSE[@]}" config --quiet
 
 # Prepare initial release
-echo "Preparing release: $SHA"
+#echo "Preparing release: $SHA"
 
-mkdir -p releases
-chmod 700 releases
+#mkdir -p releases
+#chmod 700 releases
 
-STAGING_DIR="$(mktemp -d "$APP_DIR/releases/.init-$SHA-XXXXXX")"
+#STAGING_DIR="$(mktemp -d "$APP_DIR/releases/.init-$SHA-XXXXXX")"
 
-mkdir -p "$STAGING_DIR/migrations"
+#mkdir -p "$STAGING_DIR/migrations"
 
-cp "${MIGRATIONS[@]}" "$STAGING_DIR/migrations/"
+#cp "${MIGRATIONS[@]}" "$STAGING_DIR/migrations/"
 
-mv -T "$STAGING_DIR" "$RELEASE_DIR"
+#mv -T "$STAGING_DIR" "$RELEASE_DIR"
 
 # Start PostgreSQL
 echo "Starting PostgreSQL..."
