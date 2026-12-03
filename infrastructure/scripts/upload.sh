@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-
+#test
 set -Eeuo pipefail
 
 HOST="${1:?Usage: upload.sh SERVER_IP}"
@@ -29,12 +29,16 @@ ssh "${SSH_OPT[@]}" "$USER@$HOST" "
 scp "${SSH_OPT[@]}" \
   "$ROOT_DIR/infrastructure/production/compose.yaml" \
   "$ROOT_DIR/infrastructure/production/migrate-release.yaml" \
-  "$USER@$HOST:$REMOTE_DIR"
+  "$USER@$HOST:$REMOTE_DIR/"
 
 # Upload NGINX configuration
 scp "${SSH_OPT[@]}" \
   "$ROOT_DIR/infrastructure/production/nginx/default.conf" \
   "$USER@$HOST:$REMOTE_DIR/nginx"
+
+scp "${SSH_OPT[@]}" \
+  "$ROOT_DIR/infrastructure/production/.env" \
+  "$USER@$HOST:$REMOTE_DIR/"
 
 # Upload migrations
 scp "${SSH_OPT[@]}" \
