@@ -3,13 +3,13 @@
 
 set -Eeuo pipefail
 
-APP_DIR="/opt/habit-api"
-PROJECT_NAME="habit-prod"
-IMAGE_REPOSITORY="ghcr.io/sskurzhanskiy/habit-api"
 HEALTHCHECK_URL="http://127.0.0.1:8082/healthz"
 
 # Validate commit SHA
-SHA="${1:?Usage: init.sh COMMIT_SHA}"
+SHA="${1:?Usage: init.sh COMMIT_SHA REPOSITORY_PATH APP_DIR PROJECT_NAME}"
+IMAGE_REPOSITORY="${2:?Usage: init.sh COMMIT_SHA REPOSITORY_PATH APP_DIR PROJECT_NAME}"
+APP_DIR="${3:?Usage: init.sh COMMIT_SHA REPOSITORY_PATH APP_DIR PROJECT_NAME}"
+PROJECT_NAME="${4:?Usage: init.sh COMMIT_SHA REPOSITORY_PATH APP_DIR PROJECT_NAME}"
 
 if [[ ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
     echo "ERROR: Invalid commit SHA"
@@ -20,14 +20,7 @@ IMAGE="$IMAGE_REPOSITORY:$SHA"
 
 cd "$APP_DIR"
 
-# Prevent concurrent initialization and deployment
-exec 9>"$APP_DIR/deploy.lock"
-
-if ! flock -n 9; then
-    echo "ERROR: Another deployment is running"
-    exit 1
-fi
-
+########## Start checking ###########
 # Check required files
 echo "Checking required files..."
 
@@ -63,9 +56,17 @@ docker compose version >/dev/null
 
 # Prevent accidental initialization of an existing deployment
 if [[ -e image.env ]]; then
-    echo "ERROR: image.env already exists"
-    echo "Use deploy.sh for an existing deployment"
-    exit 1
+    echo "WARN: image.env already exists"
+    echo "The initialization process is not required"
+    exit 0
+fi
+
+RELEASE_DIR="$APP_DIR/releases/$SHA"
+
+if [[ -e "$RELEASE_DIR" ]]; then
+    echo "WARN: Release directory already exists"
+    echo "The initialization process is not required"
+    exit 0
 fi
 
 EXISTING_CONTAINERS="$(
@@ -74,7 +75,19 @@ EXISTING_CONTAINERS="$(
 )"
 
 if [[ -n "$EXISTING_CONTAINERS" ]]; then
-    echo "ERROR: Project containers already exist"
+    echo "WARN: Project containers already exist"
+    echo "The initialization process is not required"
+    exit 0
+fi
+############ Stop checking ###########
+
+############ Start init #############
+
+# Prevent concurrent initialization and deployment
+exec 9>"$APP_DIR/deploy.lock"
+
+if ! flock -n 9; then
+    echo "ERROR: Another deployment is running"
     exit 1
 fi
 
@@ -112,13 +125,6 @@ echo "Preparing release: $SHA"
 
 mkdir -p releases
 chmod 700 releases
-
-RELEASE_DIR="$APP_DIR/releases/$SHA"
-
-if [[ -e "$RELEASE_DIR" ]]; then
-    echo "ERROR: Release directory already exists"
-    exit 1
-fi
 
 STAGING_DIR="$(mktemp -d "$APP_DIR/releases/.init-$SHA-XXXXXX")"
 

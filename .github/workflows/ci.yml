@@ -72,6 +72,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           WORK_DIR: "/opt/habit-api"
+          PROJECT_NAME: "habit-prod"
         run: |
           SSH_OPTS=(
             -i ~/.ssh/id_ed25519
@@ -80,14 +81,9 @@ jobs:
           )
 
           REPO_PATH="ghcr.io/${GITHUB_REPOSITORY,,}"
-          
           ssh "${SSH_OPTS[@]}" \
             "$VPS_USER@$VPS_HOST" \
-            "echo HABIT_IMAGE=$REPO_PATH:$GITHUB_SHA > $WORK_DIR/image.env"
-
-          ssh "${SSH_OPTS[@]}" \
-            "$VPS_USER@$VPS_HOST" \
-            "$WORK_DIR/deploy.sh $GITHUB_SHA"
+            "'$WORK_DIR/init.sh' '$GITHUB_SHA' '$REPO_PATH' '$WORK_DIR' '$PROJECT_NAME' && $WORK_DIR/deploy.sh $GITHUB_SHA"
 
   test:
     runs-on: ubuntu-latest
