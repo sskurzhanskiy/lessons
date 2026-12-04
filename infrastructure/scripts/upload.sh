@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#test
+
 set -Eeuo pipefail
 
 HOST="${1:?Usage: upload.sh SERVER_IP}"
